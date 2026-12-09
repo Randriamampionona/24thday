@@ -1,0 +1,108 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+/** A trail of tiny stars following the pointer, and a ring on every tap. */
+export default function CursorSparkles() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const canvas = ref.current!;
+    const ctx = canvas.getContext("2d")!;
+    type S = { x: number; y: number; vx: number; vy: number; life: number; size: number; c: string };
+    type R = { x: number; y: number; life: number };
+    let sparks: S[] = [];
+    let rings: R[] = [];
+    let raf = 0;
+    let last = 0;
+    const colors = ["#ffffff", "#ffd6ea", "#c9b6ff", "#ff8fc7", "#ffd27a"];
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = innerWidth * dpr;
+      canvas.height = innerHeight * dpr;
+      canvas.style.width = innerWidth + "px";
+      canvas.style.height = innerHeight + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const star = (x: number, y: number, s: number) => {
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s);
+        ctx.lineTo(x + Math.cos(a + Math.PI / 4) * s * 0.3, y + Math.sin(a + Math.PI / 4) * s * 0.3);
+      }
+      ctx.closePath();
+      ctx.fill();
+    };
+
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const now = performance.now();
+      if (now - last < 24) return;
+      last = now;
+      sparks.push({
+        x: e.clientX,
+        y: e.clientY,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: Math.random() * 0.6 + 0.2,
+        life: 1,
+        size: Math.random() * 4 + 2.5,
+        c: colors[(Math.random() * colors.length) | 0],
+      });
+    };
+    const down = (e: PointerEvent) => {
+      rings.push({ x: e.clientX, y: e.clientY, life: 1 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * 2, vy: Math.sin(a) * 2, life: 1, size: 3, c: colors[i % colors.length] });
+      }
+    };
+
+    const loop = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      sparks = sparks.filter((s) => s.life > 0);
+      for (const s of sparks) {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vx *= 0.96;
+        s.vy *= 0.96;
+        s.life -= 0.025;
+        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.fillStyle = s.c;
+        ctx.shadowColor = s.c;
+        ctx.shadowBlur = 8;
+        star(s.x, s.y, s.size * s.life);
+      }
+      ctx.shadowBlur = 0;
+      rings = rings.filter((r) => r.life > 0);
+      for (const r of rings) {
+        r.life -= 0.04;
+        ctx.globalAlpha = Math.max(0, r.life) * 0.7;
+        ctx.strokeStyle = "#ff8fc7";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, (1 - r.life) * 34 + 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(loop);
+    };
+
+    resize();
+    loop();
+    addEventListener("resize", resize);
+    addEventListener("pointermove", move, { passive: true });
+    addEventListener("pointerdown", down, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener("resize", resize);
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerdown", down);
+    };
+  }, []);
+
+  return <canvas ref={ref} className="pointer-events-none fixed inset-0 z-[70]" aria-hidden />;
+}

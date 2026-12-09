@@ -1,0 +1,286 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #1a0b2e;
+  --color-night-2: #2a1250;
+  --color-amethyst: #7b3fe4;
+  --color-violet: #a56bff;
+  --color-lavender: #c9b6ff;
+  --color-mist: #e7dcff;
+  --color-rose: #ff8fc7;
+  --color-rose-deep: #f25c9a;
+  --color-paper: #fbf4ff;
+  --color-gold: #ffd27a;
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --font-hand: "Caveat", "Segoe Print", cursive;
+}
+
+:root {
+  color-scheme: dark;
+  --night: #1a0b2e;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--night);
+  color: var(--color-paper);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 60, "WONK" 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Display type: soft, wonky, optical size high */
+.display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 72;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+  font-size: clamp(2rem, 6.4vw, 3.6rem);
+  text-wrap: balance;
+}
+
+.hint {
+  font-size: clamp(0.95rem, 2.6vw, 1.1rem);
+  line-height: 1.5;
+  color: color-mix(in oklab, var(--color-lavender) 85%, white);
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+
+.hand {
+  font-family: var(--font-hand);
+}
+
+.name-gradient {
+  background: linear-gradient(100deg, #e7dcff 0%, #c9b6ff 22%, #a56bff 48%, #ff8fc7 78%, #ffd6ea 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Buttons */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.95rem 1.7rem;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 24;
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.005em;
+  color: #2a1250;
+  background: var(--color-paper);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.5) inset,
+    0 10px 30px -8px rgba(165, 107, 255, 0.75),
+    0 0 46px -10px rgba(255, 143, 199, 0.8);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset,
+    0 16px 40px -8px rgba(165, 107, 255, 0.95),
+    0 0 60px -6px rgba(255, 143, 199, 0.9);
+}
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+.btn:focus-visible,
+.btn-ghost:focus-visible,
+.icon-btn:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-rose);
+  outline-offset: 4px;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.3rem;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--color-mist);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.98rem;
+  background: rgba(201, 182, 255, 0.08);
+  border: 1px solid rgba(201, 182, 255, 0.28);
+  backdrop-filter: blur(8px);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.btn-ghost:hover {
+  background: rgba(201, 182, 255, 0.16);
+  border-color: rgba(201, 182, 255, 0.5);
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--color-mist);
+  background: rgba(26, 11, 46, 0.45);
+  border: 1px solid rgba(201, 182, 255, 0.22);
+  backdrop-filter: blur(10px);
+  transition: background 0.2s ease;
+}
+.icon-btn:hover {
+  background: rgba(123, 63, 228, 0.35);
+}
+
+/* Aurora backdrop */
+.aurora {
+  position: absolute;
+  inset: -20%;
+  filter: blur(60px) saturate(120%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.aurora > div {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(10, 3, 22, 0.75) 100%);
+}
+
+/* Paper */
+.paper {
+  background:
+    radial-gradient(120% 80% at 10% 0%, #fffaff 0%, transparent 60%),
+    linear-gradient(180deg, #fbf4ff 0%, #f3e8ff 100%);
+  color: #33175f;
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+}
+.paper.paper-lines {
+  background-image:
+    repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent calc(1.9em - 1px),
+    rgba(123, 63, 228, 0.12) calc(1.9em - 1px),
+    rgba(123, 63, 228, 0.12) 1.9em
+  ),
+    radial-gradient(120% 80% at 10% 0%, #fffaff 0%, transparent 60%),
+    linear-gradient(180deg, #fbf4ff 0%, #f3e8ff 100%);
+  background-attachment: local, scroll, scroll;
+}
+
+/* Fairy light twinkle */
+@keyframes twinkle {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
+  50% { opacity: 0.35; filter: drop-shadow(0 0 1px currentColor); }
+}
+.bulb {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes caret {
+  50% { opacity: 0; }
+}
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  background: #7b3fe4;
+  vertical-align: -0.12em;
+  animation: caret 0.8s steps(1) infinite;
+}
+
+/* Coupon perforation */
+.coupon {
+  --r: 12px;
+  -webkit-mask:
+    radial-gradient(circle var(--r) at 0 62%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--r) at 100% 62%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--r) at 0 62%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--r) at 100% 62%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  height: 0;
+  width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb,
+  .caret {
+    animation: none;
+  }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+.sway {
+  transform-box: view-box;
+  transform-origin: 100px 200px;
+  animation: sway 5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sway { animation: none; }
+}

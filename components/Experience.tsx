@@ -1,0 +1,193 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import Background from "./Background";
+import CursorSparkles from "./CursorSparkles";
+import { sound } from "@/lib/sound";
+import Gate from "./scenes/Gate";
+import GiftScene from "./scenes/GiftScene";
+import Reveal from "./scenes/Reveal";
+import Hero from "./scenes/Hero";
+import CakeScene from "./scenes/CakeScene";
+import Balloons from "./scenes/Balloons";
+import Gifts from "./scenes/Gifts";
+import Gallery from "./scenes/Gallery";
+import Letter from "./scenes/Letter";
+import Finale from "./scenes/Finale";
+
+const TOTAL = 10; // gate + 9 scenes
+
+function enterFullscreen() {
+  const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
+  try {
+    if (el.requestFullscreen) void el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+    else el.webkitRequestFullscreen?.();
+  } catch {
+    /* iOS Safari on iPhone has no fullscreen API — the layout already fills the screen */
+  }
+}
+function exitFullscreen() {
+  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+}
+
+export default function Experience() {
+  const [scene, setScene] = useState(0);
+  const [run, setRun] = useState(0);
+  const [opened, setOpened] = useState<number[]>([]);
+  const [muted, setMuted] = useState(false);
+  const [isFs, setIsFs] = useState(false);
+  const [fsSupported, setFsSupported] = useState(false);
+
+  useEffect(() => {
+    setFsSupported(!!(document.documentElement.requestFullscreen || (document.documentElement as unknown as { webkitRequestFullscreen?: unknown }).webkitRequestFullscreen));
+    const onFs = () => setIsFs(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFs);
+    const off = sound.onChange(setMuted);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFs);
+      off();
+    };
+  }, []);
+
+  // Dev / preview helper: ?scene=5 jumps straight to a scene.
+  useEffect(() => {
+    const s = new URLSearchParams(window.location.search).get("scene");
+    if (s && !Number.isNaN(+s)) setScene(Math.max(0, Math.min(TOTAL - 1, +s)));
+  }, []);
+
+  const next = useCallback(() => {
+    sound.whoosh();
+    setScene((s) => Math.min(TOTAL - 1, s + 1));
+  }, []);
+
+  const start = useCallback(() => {
+    sound.unlock();
+    enterFullscreen();
+    sound.startAmbient();
+    sound.playMelody(104);
+    setScene(1);
+  }, []);
+
+  const replay = useCallback(() => {
+    sound.whoosh();
+    setOpened([]);
+    setRun((r) => r + 1);
+    setScene(1);
+  }, []);
+
+  const scenes = [
+    <Gate key="gate" onStart={start} />,
+    <GiftScene key="gift" onNext={next} />,
+    <Reveal key="reveal" onNext={next} />,
+    <Hero key="hero" onNext={next} />,
+    <CakeScene key="cake" onNext={next} />,
+    <Balloons key="balloons" onNext={next} />,
+    <Gifts key="gifts" onNext={next} opened={opened} setOpened={setOpened} />,
+    <Gallery key="gallery" onNext={next} />,
+    <Letter key="letter" onNext={next} />,
+    <Finale key="finale" opened={opened} onReplay={replay} />,
+  ];
+
+  return (
+    <main className="stage">
+      <Background scene={scene} />
+
+      <AnimatePresence mode="wait">
+        <motion.section
+          key={`${run}-${scene}`}
+          className="absolute inset-0"
+          initial={{ opacity: 0, scale: 1.035, filter: "blur(14px)" }}
+          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+          exit={{ opacity: 0, scale: 0.97, y: -18, filter: "blur(10px)" }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          aria-live="polite"
+        >
+          {scenes[scene]}
+        </motion.section>
+      </AnimatePresence>
+
+      {/* Top bar: progress + controls */}
+      {scene > 0 && (
+        <motion.div
+          className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-center justify-between px-4"
+          style={{ paddingTop: "max(0.9rem, env(safe-area-inset-top))" }}
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          <div className="w-[92px]" />
+          <ol className="flex items-center gap-1.5" aria-label={`Part ${scene} of ${TOTAL - 1}`}>
+            {Array.from({ length: TOTAL - 1 }, (_, i) => (
+              <motion.li
+                key={i}
+                className="h-1.5 rounded-full"
+                animate={{
+                  width: i + 1 === scene ? 22 : 6,
+                  backgroundColor: i + 1 <= scene ? "#ff8fc7" : "rgba(201,182,255,0.3)",
+                }}
+                transition={{ duration: 0.5 }}
+              />
+            ))}
+          </ol>
+          <div className="pointer-events-auto flex w-[92px] justify-end gap-2">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => sound.toggle()}
+              aria-label={muted ? "Turn sound on" : "Turn sound off"}
+              title={muted ? "Sound on" : "Sound off"}
+            >
+              {muted ? <IconMuted /> : <IconSound />}
+            </button>
+            {fsSupported && (
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => (isFs ? exitFullscreen() : enterFullscreen())}
+                aria-label={isFs ? "Exit full screen" : "Full screen"}
+                title={isFs ? "Exit full screen" : "Full screen"}
+              >
+                {isFs ? <IconShrink /> : <IconExpand />}
+              </button>
+            )}
+          </div>
+        </motion.div>
+      )}
+
+      <CursorSparkles />
+    </main>
+  );
+}
+
+const ic = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+function IconSound() {
+  return (
+    <svg {...ic}>
+      <path d="M4 9v6h4l5 4V5L8 9H4z" />
+      <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+    </svg>
+  );
+}
+function IconMuted() {
+  return (
+    <svg {...ic}>
+      <path d="M4 9v6h4l5 4V5L8 9H4z" />
+      <path d="M17 9l5 6M22 9l-5 6" />
+    </svg>
+  );
+}
+function IconExpand() {
+  return (
+    <svg {...ic}>
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </svg>
+  );
+}
+function IconShrink() {
+  return (
+    <svg {...ic}>
+      <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+    </svg>
+  );
+}
