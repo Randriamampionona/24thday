@@ -6,6 +6,7 @@ import Background from "./Background";
 import CursorSparkles from "./CursorSparkles";
 import LanguageToggle from "./ui/LanguageToggle";
 import { sound } from "@/lib/sound";
+import { enterFullscreen, exitFullscreen, isSupported as fullscreenSupported, subscribe as onFullscreen } from "@/lib/fullscreen";
 import { LocaleProvider, useT } from "@/lib/i18n";
 import Gate from "./scenes/Gate";
 import GiftScene from "./scenes/GiftScene";
@@ -19,19 +20,6 @@ import Letter from "./scenes/Letter";
 import Finale from "./scenes/Finale";
 
 const TOTAL = 10; // gate + 9 scenes
-
-function enterFullscreen() {
-  const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
-  try {
-    if (el.requestFullscreen) void el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
-    else el.webkitRequestFullscreen?.();
-  } catch {
-    /* iOS Safari on iPhone has no fullscreen API — the layout already fills the screen */
-  }
-}
-function exitFullscreen() {
-  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-}
 
 export default function Experience() {
   return (
@@ -48,15 +36,18 @@ function Stage() {
   const [opened, setOpened] = useState<number[]>([]);
   const [muted, setMuted] = useState(false);
   const [isFs, setIsFs] = useState(false);
+  const [restoreFs, setRestoreFs] = useState(false);
   const [fsSupported, setFsSupported] = useState(false);
 
   useEffect(() => {
-    setFsSupported(!!(document.documentElement.requestFullscreen || (document.documentElement as unknown as { webkitRequestFullscreen?: unknown }).webkitRequestFullscreen));
-    const onFs = () => setIsFs(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", onFs);
+    setFsSupported(fullscreenSupported());
+    const offFs = onFullscreen((s) => {
+      setIsFs(s.isFullscreen);
+      setRestoreFs(s.pendingRestore);
+    });
     const off = sound.onChange(setMuted);
     return () => {
-      document.removeEventListener("fullscreenchange", onFs);
+      offFs();
       off();
     };
   }, []);
@@ -74,7 +65,7 @@ function Stage() {
 
   const start = useCallback(() => {
     sound.unlock();
-    enterFullscreen();
+    void enterFullscreen();
     sound.startAmbient();
     sound.playMelody(104);
     setScene(1);
@@ -130,7 +121,20 @@ function Stage() {
           <LanguageToggle />
         </div>
 
-        {scene > 0 ? (
+        {restoreFs ? (
+          // Shown only if the browser refused to go back to full screen on its own
+          // (e.g. right after the microphone prompt). Any tap also restores it.
+          <motion.button
+            type="button"
+            className="btn-ghost pointer-events-auto !gap-1.5 whitespace-nowrap !px-3 !py-2 !text-[13px] sm:!text-sm"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            onClick={() => void enterFullscreen()}
+          >
+            <IconExpand />
+            {t.ui.backToFullscreen}
+          </motion.button>
+        ) : scene > 0 ? (
           <ol className="flex items-center gap-1.5" aria-label={t.ui.progress(scene, TOTAL - 1)}>
             {Array.from({ length: TOTAL - 1 }, (_, i) => (
               <motion.li
@@ -148,7 +152,7 @@ function Stage() {
           <span />
         )}
 
-        <div className="pointer-events-auto flex w-[96px] justify-end gap-2">
+        <div className={`pointer-events-auto flex justify-end gap-2 ${restoreFs ? "" : "w-[96px]"}`}>
           <button
             type="button"
             className="icon-btn"
@@ -158,11 +162,11 @@ function Stage() {
           >
             {muted ? <IconMuted /> : <IconSound />}
           </button>
-          {fsSupported && (
+          {fsSupported && !restoreFs && (
             <button
               type="button"
               className="icon-btn"
-              onClick={() => (isFs ? exitFullscreen() : enterFullscreen())}
+              onClick={() => (isFs ? exitFullscreen() : void enterFullscreen())}
               aria-label={isFs ? t.ui.exitFullscreen : t.ui.fullscreen}
               title={isFs ? t.ui.exitFullscreen : t.ui.fullscreen}
             >

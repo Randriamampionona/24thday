@@ -53,6 +53,7 @@ const fr = {
     soundOff: "Couper le son",
     fullscreen: "Plein écran",
     exitFullscreen: "Quitter le plein écran",
+    backToFullscreen: "Retour plein écran",
     language: "Langue",
   },
 
@@ -208,6 +209,7 @@ const en: Copy = {
     soundOff: "Turn sound off",
     fullscreen: "Full screen",
     exitFullscreen: "Exit full screen",
+    backToFullscreen: "Back to full screen",
     language: "Language",
   },
 

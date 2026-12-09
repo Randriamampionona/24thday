@@ -8,6 +8,7 @@ import Cake from "../art/Cake";
 import { Cta, SceneFrame, ease } from "../ui/Bits";
 import { cannons, drizzle } from "@/lib/confetti";
 import { sound } from "@/lib/sound";
+import { keepFullscreen } from "@/lib/fullscreen";
 
 /**
  * Microphone listener. Owns its stream + AudioContext and can be stopped any
@@ -113,7 +114,8 @@ export default function CakeScene({ onNext }: { onNext: () => void }) {
     mic.current = m;
     setListening(true);
     try {
-      await m.start();
+      // The permission prompt kicks the browser out of full screen; this brings it back.
+      await keepFullscreen(() => m.start());
     } catch {
       m.stop();
       if (mic.current === m) mic.current = null;
