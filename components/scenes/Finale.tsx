@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { birthday } from "@/content/birthday";
+import { profile } from "@/content/birthday";
+import { useT } from "@/lib/i18n";
 import Coupon from "../ui/Coupon";
 import { SceneFrame, ease } from "../ui/Bits";
 import { cannons, fireworks, hearts } from "@/lib/confetti";
@@ -10,7 +11,8 @@ import { sound } from "@/lib/sound";
 
 export default function Finale({ opened, onReplay }: { opened: number[]; onReplay: () => void }) {
   const [kisses, setKisses] = useState(0);
-  const f = birthday.finale;
+  const t = useT();
+  const f = t.finale;
   const big = f.name.split("");
 
   useEffect(() => {
@@ -55,7 +57,7 @@ export default function Finale({ opened, onReplay }: { opened: number[]; onRepla
             <motion.span
               key={i}
               className="name-gradient inline-block"
-              style={{ paddingInline: "0.04em", filter: "drop-shadow(0 10px 40px rgba(165,107,255,0.6))" }}
+              style={{ paddingInline: "0.04em", filter: "drop-shadow(0 12px 28px rgba(106,51,214,0.28))" }}
               initial={{ y: 120, opacity: 0, rotate: -12, scale: 0.6 }}
               animate={{ y: 0, opacity: 1, rotate: 0, scale: 1 }}
               transition={{ delay: 0.8 + i * 0.14, type: "spring", stiffness: 160, damping: 11 }}
@@ -65,7 +67,7 @@ export default function Finale({ opened, onReplay }: { opened: number[]; onRepla
           ))}
           <motion.span
             aria-hidden
-            className="absolute -right-6 top-[18%] text-4xl text-rose sm:-right-10 sm:text-5xl"
+            className="absolute -right-6 top-[18%] text-4xl text-rose-soft sm:-right-10 sm:text-5xl"
             initial={{ scale: 0, rotate: -40 }}
             animate={{ scale: [0, 1.3, 1], rotate: 12 }}
             transition={{ delay: 1.5, duration: 0.6 }}
@@ -74,7 +76,7 @@ export default function Finale({ opened, onReplay }: { opened: number[]; onRepla
           </motion.span>
         </h1>
         <motion.p
-          className="hand text-[clamp(1.8rem,6vw,2.6rem)] leading-tight text-lavender"
+          className="hand text-[clamp(1.8rem,6vw,2.6rem)] font-bold leading-tight text-rose"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.8, duration: 0.9, ease }}
@@ -84,10 +86,10 @@ export default function Finale({ opened, onReplay }: { opened: number[]; onRepla
 
         {opened.length > 0 && (
           <motion.div className="mt-6 flex flex-col items-center gap-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.4 }}>
-            <span className="text-sm text-lavender/80">{f.couponsLabel}</span>
+            <span className="text-sm text-ink-soft">{f.couponsLabel}</span>
             <div className="scroll-thin flex max-w-[94vw] gap-3 overflow-x-auto px-4 pb-2">
               {opened.map((i, k) => {
-                const it = birthday.gifts.items[i];
+                const it = { ...t.gifts.items[i], ...profile.giftColors[i % profile.giftColors.length] };
                 return (
                   <motion.div
                     key={i}
@@ -121,12 +123,12 @@ export default function Finale({ opened, onReplay }: { opened: number[]; onRepla
         </motion.div>
         <AnimatePresence>
           {kisses > 0 && (
-            <motion.p key={kisses} className="hand text-2xl text-rose" initial={{ scale: 1.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-              {kisses === 1 ? "Kiss received. Sending one back." : `${kisses} kisses received. I owe you ${kisses} in person.`}
+            <motion.p key={kisses} className="hand text-2xl font-bold text-rose" initial={{ scale: 1.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+              {f.kissed(kisses)}
             </motion.p>
           )}
         </AnimatePresence>
-        <motion.p className="text-xs text-lavender/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3.4 }}>
+        <motion.p className="text-xs text-ink-soft" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3.4 }}>
           {f.footer}
         </motion.p>
       </div>

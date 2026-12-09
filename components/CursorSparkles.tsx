@@ -16,7 +16,7 @@ export default function CursorSparkles() {
     let rings: R[] = [];
     let raf = 0;
     let last = 0;
-    const colors = ["#ffffff", "#ffd6ea", "#c9b6ff", "#ff8fc7", "#ffd27a"];
+    const colors = ["#a56bff", "#ff8fc7", "#f2b544", "#d93d83", "#7a43e6"];
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -73,7 +73,7 @@ export default function CursorSparkles() {
         ctx.globalAlpha = Math.max(0, s.life);
         ctx.fillStyle = s.c;
         ctx.shadowColor = s.c;
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 4;
         star(s.x, s.y, s.size * s.life);
       }
       ctx.shadowBlur = 0;
@@ -81,7 +81,7 @@ export default function CursorSparkles() {
       for (const r of rings) {
         r.life -= 0.04;
         ctx.globalAlpha = Math.max(0, r.life) * 0.7;
-        ctx.strokeStyle = "#ff8fc7";
+        ctx.strokeStyle = "#d93d83";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(r.x, r.y, (1 - r.life) * 34 + 4, 0, Math.PI * 2);

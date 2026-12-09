@@ -32,7 +32,8 @@ export function Cta({
         aria-hidden
         animate={{ scale: [1, 1.25, 1] }}
         transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-        style={{ display: "inline-block", color: "#f25c9a" }}
+        className="heart"
+        style={{ display: "inline-block" }}
       >
         ♥
       </motion.span>

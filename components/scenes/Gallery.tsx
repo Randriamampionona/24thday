@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
-import { birthday } from "@/content/birthday";
+import { profile } from "@/content/birthday";
+import { useT } from "@/lib/i18n";
 import { Cta, Heading, SceneFrame } from "../ui/Bits";
 import { hearts } from "@/lib/confetti";
 import { sound } from "@/lib/sound";
 
-const slides = birthday.gallery.slides;
-const N = slides.length;
+const N = profile.photos.length;
 const tilt = (i: number) => ((i * 37) % 7) - 3; // stable little polaroid tilt
 
 function rel(i: number, index: number) {
@@ -22,10 +22,10 @@ const sag = (t: number) => 4 + 20 * Math.sin(Math.PI * t);
 
 function FairyLights() {
   const bulbs = 15;
-  const colors = ["#ffd27a", "#ff8fc7", "#c9b6ff", "#ffffff", "#a56bff"];
+  const colors = ["#f2b544", "#ff8fc7", "#a56bff", "#e0458b", "#7a43e6"];
   return (
     <svg viewBox="0 0 400 40" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 -top-1 h-10 w-full" aria-hidden>
-      <path d={`M ${Array.from({ length: 41 }, (_, k) => `${k * 10} ${sag(k / 40)}`).join(" L ")}`} stroke="#e7dcff" strokeOpacity="0.35" strokeWidth="1" fill="none" />
+      <path d={`M ${Array.from({ length: 41 }, (_, k) => `${k * 10} ${sag(k / 40)}`).join(" L ")}`} stroke="#a98bd6" strokeOpacity="0.7" strokeWidth="1" fill="none" />
       {Array.from({ length: bulbs }, (_, i) => {
         const t = (i + 0.5) / bulbs;
         const x = t * 400;
@@ -33,7 +33,7 @@ function FairyLights() {
         const c = colors[i % colors.length];
         return (
           <g key={i}>
-            <line x1={x} y1={y} x2={x} y2={y + 5} stroke="#e7dcff" strokeOpacity="0.4" strokeWidth="0.8" />
+            <line x1={x} y1={y} x2={x} y2={y + 5} stroke="#a98bd6" strokeOpacity="0.7" strokeWidth="0.8" />
             <ellipse className="bulb" cx={x} cy={y + 8} rx="2.6" ry="3.6" fill={c} style={{ color: c, animationDelay: `${(i * 0.37) % 2.4}s` }} />
           </g>
         );
@@ -43,6 +43,8 @@ function FairyLights() {
 }
 
 export default function Gallery({ onNext }: { onNext: () => void }) {
+  const t = useT();
+  const slides = profile.photos.map((src, i) => ({ src, caption: t.gallery.captions[i] ?? "" }));
   const [index, setIndex] = useState(0);
   const [seen, setSeen] = useState<Set<number>>(() => new Set([0]));
   const [playing, setPlaying] = useState(false);
@@ -99,7 +101,7 @@ export default function Gallery({ onNext }: { onNext: () => void }) {
 
   return (
     <SceneFrame>
-      <Heading title={birthday.gallery.title} hint={birthday.gallery.hint} />
+      <Heading title={t.gallery.title} hint={t.gallery.hint} />
 
       <div className="relative flex w-full flex-1 flex-col items-center justify-center">
         <div className="relative w-full max-w-[1100px] pt-8">
@@ -126,7 +128,7 @@ export default function Gallery({ onNext }: { onNext: () => void }) {
                   style={{
                     zIndex: 100 - abs,
                     transformStyle: "preserve-3d",
-                    boxShadow: isCenter ? "0 30px 60px -18px rgba(0,0,0,0.75), 0 0 50px -10px rgba(165,107,255,0.6)" : "0 20px 40px -20px rgba(0,0,0,0.7)",
+                    boxShadow: isCenter ? "0 30px 50px -20px rgba(91,43,191,0.5), 0 0 0 1px rgba(106,51,214,0.08)" : "0 18px 36px -20px rgba(91,43,191,0.45), 0 0 0 1px rgba(106,51,214,0.08)",
                   }}
                   initial={false}
                   animate={{
@@ -136,14 +138,14 @@ export default function Gallery({ onNext }: { onNext: () => void }) {
                     scale: isCenter ? 1 : 0.86 - abs * 0.04,
                     z: -abs * 80,
                     opacity: abs > 2 ? 0 : 1 - abs * 0.18,
-                    filter: isCenter ? "brightness(1)" : `brightness(${0.75 - abs * 0.1})`,
+                    filter: isCenter ? "saturate(1)" : `saturate(${0.75 - abs * 0.1})`,
                   }}
                   transition={{ type: "spring", stiffness: 170, damping: 24 }}
                   onClick={() => !isCenter && go(i)}
                   onPointerUp={isCenter ? love : undefined}
                   aria-hidden={!isCenter}
                 >
-                  <div className="relative h-full w-full overflow-hidden rounded-[2px] bg-night-2">
+                  <div className="relative h-full w-full overflow-hidden rounded-[2px] bg-mist">
                     <Image
                       src={s.src}
                       alt={s.caption}
@@ -155,7 +157,7 @@ export default function Gallery({ onNext }: { onNext: () => void }) {
                     />
                     {liked.has(i) && <span className="absolute right-2 top-2 text-lg text-rose drop-shadow">♥</span>}
                   </div>
-                  <figcaption className="hand absolute inset-x-3 bottom-2 truncate text-center text-[1.45rem] leading-[42px] text-[#33175f]">
+                  <figcaption className="hand absolute inset-x-3 bottom-2 truncate text-center text-[1.45rem] font-bold leading-[42px] text-ink">
                     {s.caption}
                   </figcaption>
                 </motion.figure>
@@ -166,7 +168,7 @@ export default function Gallery({ onNext }: { onNext: () => void }) {
               {heartAt && (
                 <motion.span
                   key={heartAt}
-                  className="pointer-events-none absolute left-1/2 top-[42%] z-[200] -translate-x-1/2 -translate-y-1/2 text-8xl text-rose drop-shadow-[0_0_30px_rgba(255,143,199,0.9)]"
+                  className="pointer-events-none absolute left-1/2 top-[42%] z-[200] -translate-x-1/2 -translate-y-1/2 text-8xl text-rose drop-shadow-[0_0_24px_rgba(255,255,255,0.9)]"
                   initial={{ scale: 0, opacity: 0 }}
                   animate={{ scale: [0, 1.3, 1], opacity: [0, 1, 1] }}
                   exit={{ scale: 1.6, opacity: 0 }}
@@ -182,16 +184,16 @@ export default function Gallery({ onNext }: { onNext: () => void }) {
 
         {/* controls */}
         <div className="mt-4 flex items-center gap-3">
-          <button type="button" className="icon-btn" onClick={() => go(index - 1)} aria-label="Previous photo">
+          <button type="button" className="icon-btn" onClick={() => go(index - 1)} aria-label={t.gallery.prev}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
-          <span className="min-w-[4.5rem] text-center tabular-nums text-lavender" aria-live="polite">
+          <span className="min-w-[4.5rem] text-center tabular-nums text-ink-soft" aria-live="polite">
             {String(index + 1).padStart(2, "0")} / {N}
           </span>
-          <button type="button" className="icon-btn" onClick={() => go(index + 1)} aria-label="Next photo">
+          <button type="button" className="icon-btn" onClick={() => go(index + 1)} aria-label={t.gallery.next}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 6l6 6-6 6" /></svg>
           </button>
-          <button type="button" className="icon-btn" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause slideshow" : "Play slideshow"} aria-pressed={playing}>
+          <button type="button" className="icon-btn" onClick={() => setPlaying((p) => !p)} aria-label={playing ? t.gallery.pause : t.gallery.play} aria-pressed={playing}>
             {playing ? (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
             ) : (
@@ -207,12 +209,12 @@ export default function Gallery({ onNext }: { onNext: () => void }) {
               key={i}
               type="button"
               onClick={() => go(i)}
-              aria-label={`Photo ${i + 1}: ${s.caption}`}
+              aria-label={t.gallery.photoAria(i + 1, s.caption)}
               className="relative h-11 w-9 shrink-0 overflow-hidden rounded-md transition-all"
               style={{
-                outline: i === index ? "2px solid #ff8fc7" : "1px solid rgba(201,182,255,0.25)",
+                outline: i === index ? "2px solid #d93d83" : "1px solid rgba(106,51,214,0.18)",
                 outlineOffset: i === index ? 2 : 0,
-                opacity: i === index ? 1 : 0.55,
+                opacity: i === index ? 1 : 0.7,
               }}
             >
               <Image src={s.src} alt="" fill sizes="36px" className="object-cover" />
@@ -223,7 +225,7 @@ export default function Gallery({ onNext }: { onNext: () => void }) {
 
       <div className="flex h-16 items-center">
         <Cta onClick={onNext} show={enough} delay={0.3}>
-          {birthday.gallery.button}
+          {t.gallery.button}
         </Cta>
       </div>
     </SceneFrame>

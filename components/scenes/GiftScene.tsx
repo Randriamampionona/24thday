@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import gsap from "gsap";
 import GiftBox from "../art/GiftBox";
 import { Cta, Heading, SceneFrame } from "../ui/Bits";
-import { birthday } from "@/content/birthday";
+import { useT } from "@/lib/i18n";
 import { burst, cannons } from "@/lib/confetti";
 import { sound } from "@/lib/sound";
 
@@ -13,6 +13,7 @@ export default function GiftScene({ onNext }: { onNext: () => void }) {
   const svg = useRef<SVGSVGElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const [opened, setOpened] = useState(false);
+  const t = useT();
 
   const unwrap = () => {
     if (opened || !svg.current) return;
@@ -40,7 +41,7 @@ export default function GiftScene({ onNext }: { onNext: () => void }) {
 
   return (
     <SceneFrame>
-      <Heading title={birthday.gift.title} hint={birthday.gift.hint} />
+      <Heading title={t.gift.title} hint={t.gift.hint} />
 
       <motion.div
         className="relative w-[min(70vw,380px,44dvh)] cursor-pointer"
@@ -50,7 +51,7 @@ export default function GiftScene({ onNext }: { onNext: () => void }) {
         onClick={unwrap}
         role="button"
         tabIndex={0}
-        aria-label={birthday.gift.button}
+        aria-label={t.gift.button}
         onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && unwrap()}
       >
         <div ref={wrap}>
@@ -58,7 +59,7 @@ export default function GiftScene({ onNext }: { onNext: () => void }) {
             animate={opened ? { rotate: 0, y: 0 } : { rotate: [0, -3, 3, -2, 0], y: [0, -6, 0] }}
             transition={{ duration: 0.9, repeat: opened ? 0 : Infinity, repeatDelay: 1.8 }}
           >
-            <GiftBox ref={svg} tag={`To my ${birthday.petName}`} idPrefix="main" className="w-full overflow-visible" />
+            <GiftBox ref={svg} tag={t.gift.tag} idPrefix="main" className="w-full overflow-visible" />
           </motion.div>
         </div>
       </motion.div>
@@ -66,11 +67,11 @@ export default function GiftScene({ onNext }: { onNext: () => void }) {
       <div className="flex h-16 items-center">
         {!opened ? (
           <Cta onClick={unwrap} delay={1.1}>
-            {birthday.gift.button}
+            {t.gift.button}
           </Cta>
         ) : (
           <Cta onClick={onNext} delay={1.6}>
-            Open the next part
+            {t.gift.next}
           </Cta>
         )}
       </div>

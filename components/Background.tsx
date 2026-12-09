@@ -5,16 +5,16 @@ import { motion } from "motion/react";
 
 /** Per-scene aurora moods: [x%, y%, color] for three blobs. */
 const MOODS: [number, number, string][][] = [
-  [[20, 20, "#5b2bbf"], [80, 70, "#a0306f"], [50, 110, "#3b1a7a"]], // gate
-  [[30, 30, "#7b3fe4"], [75, 60, "#c04f9c"], [40, 100, "#2a1250"]], // gift
-  [[60, 25, "#4c2a9a"], [20, 75, "#7b3fe4"], [85, 90, "#a0306f"]], // reveal
-  [[25, 30, "#a0306f"], [75, 35, "#7b3fe4"], [50, 95, "#4c2a9a"]], // hero
-  [[50, 15, "#8a4a2a"], [20, 80, "#5b2bbf"], [85, 70, "#a0306f"]], // cake (warm candle glow)
-  [[70, 25, "#7b3fe4"], [20, 50, "#c04f9c"], [60, 100, "#2a1250"]], // balloons
-  [[30, 20, "#c04f9c"], [75, 65, "#5b2bbf"], [40, 100, "#7b3fe4"]], // gifts
-  [[50, 10, "#4c2a9a"], [15, 70, "#7b3fe4"], [90, 80, "#a0306f"]], // gallery
-  [[40, 30, "#5b2bbf"], [80, 40, "#a0306f"], [30, 100, "#3b1a7a"]], // letter
-  [[50, 30, "#7b3fe4"], [15, 60, "#c04f9c"], [85, 60, "#a56bff"]], // finale
+  [[20, 18, "#eadcff"], [82, 70, "#ffd3e6"], [50, 112, "#f3e6ff"]], // gate
+  [[28, 28, "#e6d6ff"], [78, 62, "#ffcfe3"], [40, 104, "#fde3ee"]], // gift
+  [[62, 22, "#efe2ff"], [18, 74, "#e2d0ff"], [86, 88, "#ffd6e8"]], // reveal
+  [[24, 30, "#ffd0e4"], [76, 34, "#e6d6ff"], [50, 98, "#f6e8ff"]], // hero
+  [[50, 14, "#ffe6c9"], [18, 80, "#ead9ff"], [86, 70, "#ffd3e6"]], // cake (warm candle glow)
+  [[72, 24, "#e6d6ff"], [18, 52, "#ffcfe3"], [60, 104, "#f3e6ff"]], // balloons
+  [[30, 18, "#ffd0e4"], [76, 64, "#e4d3ff"], [40, 104, "#fde3ee"]], // gifts
+  [[50, 8, "#ece0ff"], [14, 70, "#e6d6ff"], [90, 80, "#ffd6e8"]], // gallery
+  [[40, 28, "#e9dbff"], [82, 42, "#ffd3e6"], [30, 100, "#f6e9ff"]], // letter
+  [[50, 26, "#e6d6ff"], [14, 62, "#ffcfe3"], [86, 60, "#efe0ff"]], // finale
 ];
 
 type P = { x: number; y: number; r: number; vx: number; vy: number; a: number; t: number; kind: 0 | 1 | 2; hue: string; rot: number; vr: number };
@@ -32,7 +32,7 @@ export default function Background({ scene }: { scene: number }) {
       dpr = 1,
       raf = 0;
     let parts: P[] = [];
-    const colors = ["#ff8fc7", "#c9b6ff", "#a56bff", "#f25c9a", "#e7dcff"];
+    const colors = ["#f59cc6", "#c4a5f5", "#a56bff", "#ec6aa6", "#d9c3fb"];
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -57,7 +57,7 @@ export default function Background({ scene }: { scene: number }) {
           r: 4 + Math.random() * 7,
           vx: (Math.random() - 0.5) * 0.15,
           vy: -0.12 - Math.random() * 0.28,
-          a: 0.25 + Math.random() * 0.35,
+          a: 0.28 + Math.random() * 0.32,
           t: Math.random() * 6.28,
           kind: Math.random() < 0.55 ? 1 : 2,
           hue: colors[i % colors.length],
@@ -106,19 +106,16 @@ export default function Background({ scene }: { scene: number }) {
         if (p.x > w + 20) p.x = -20;
         if (p.kind === 0) {
           const tw = 0.35 + 0.65 * Math.abs(Math.sin(p.t * 0.7 + p.a * 6));
-          ctx.globalAlpha = tw * 0.8;
-          ctx.fillStyle = "#f3eaff";
+          ctx.globalAlpha = tw * 0.55;
+          ctx.fillStyle = p.r > 0.9 ? "#e08cbc" : "#b893ef";
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
         } else {
           ctx.globalAlpha = p.a;
           ctx.fillStyle = p.hue;
-          ctx.shadowColor = p.hue;
-          ctx.shadowBlur = 10;
           if (p.kind === 1) heart(p.x, p.y, p.r, p.rot);
           else petal(p.x, p.y, p.r * 0.7, p.rot);
-          ctx.shadowBlur = 0;
         }
       }
       ctx.globalAlpha = 1;
@@ -136,7 +133,7 @@ export default function Background({ scene }: { scene: number }) {
 
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden>
-      <div className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 50% 0%, #2a1250 0%, #1a0b2e 55%, #12071f 100%)" }} />
+      <div className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 50% 0%, #fffafc 0%, #fff6f9 55%, #fdecf3 100%)" }} />
       <div className="aurora">
         {mood.map(([x, y, c], i) => (
           <motion.div
@@ -149,7 +146,7 @@ export default function Background({ scene }: { scene: number }) {
               height: "55vmax",
               marginLeft: "-27.5vmax",
               marginTop: "-27.5vmax",
-              opacity: 0.55,
+              opacity: 0.85,
             }}
           />
         ))}

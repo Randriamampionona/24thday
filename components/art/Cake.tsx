@@ -50,16 +50,18 @@ export default function Cake({
   digits,
   lit,
   onCandle,
+  label,
   className,
 }: {
   digits: string[];
   lit: boolean[];
   onCandle: (i: number) => void;
+  label: string;
   className?: string;
 }) {
   const xs = digits.length === 1 ? [130] : [102, 158];
   return (
-    <svg viewBox="0 0 260 310" className={className} overflow="visible" role="img" aria-label="Birthday cake with candles">
+    <svg viewBox="0 0 260 310" className={className} overflow="visible" role="img" aria-label={label}>
       <defs>
         <linearGradient id="cake-bottom" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor="#8f55f0" />
@@ -89,8 +91,9 @@ export default function Cake({
       </defs>
 
       {/* plate */}
-      <ellipse cx="130" cy="282" rx="128" ry="16" fill="#e7dcff" opacity="0.9" />
-      <ellipse cx="130" cy="278" rx="118" ry="11" fill="#fbf4ff" />
+      <ellipse cx="130" cy="288" rx="124" ry="12" fill="#5b2bbf" opacity="0.12" />
+      <ellipse cx="130" cy="282" rx="128" ry="16" fill="#e4d4fa" />
+      <ellipse cx="130" cy="278" rx="118" ry="11" fill="#ffffff" stroke="#e9dcfb" strokeWidth="1" />
 
       {/* bottom tier */}
       <rect x="28" y="196" width="204" height="82" rx="14" fill="url(#cake-bottom)" />

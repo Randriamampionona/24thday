@@ -1,23 +1,31 @@
 @import "tailwindcss";
 
+/*
+ * Blush-white canvas, deep plum ink, purple + rose as accents.
+ * Text colours are checked for contrast on the blush background:
+ *   ink #2d1547 ≈ 15:1, ink-soft #6a4f84 ≈ 6.5:1, amethyst #6a33d6 ≈ 6.5:1,
+ *   rose-ink #b8296a ≈ 5.6:1 (small text), rose #d93d83 ≈ 4:1 (large/hand text only).
+ */
 @theme {
-  --color-night: #1a0b2e;
-  --color-night-2: #2a1250;
-  --color-amethyst: #7b3fe4;
+  --color-blush: #fff6f9;
+  --color-blush-2: #fdecf3;
+  --color-ink: #2d1547;
+  --color-ink-soft: #6a4f84;
+  --color-amethyst: #6a33d6;
   --color-violet: #a56bff;
   --color-lavender: #c9b6ff;
-  --color-mist: #e7dcff;
-  --color-rose: #ff8fc7;
-  --color-rose-deep: #f25c9a;
-  --color-paper: #fbf4ff;
-  --color-gold: #ffd27a;
+  --color-mist: #f3ecff;
+  --color-rose: #d93d83;
+  --color-rose-ink: #b8296a;
+  --color-rose-soft: #ff9ccb;
+  --color-paper: #ffffff;
+  --color-gold: #f2b544;
   --font-display: "Fraunces Variable", "Fraunces", Georgia, serif;
   --font-hand: "Caveat", "Segoe Print", cursive;
 }
 
 :root {
-  color-scheme: dark;
-  --night: #1a0b2e;
+  color-scheme: light;
 }
 
 * {
@@ -28,8 +36,8 @@ html,
 body {
   height: 100%;
   margin: 0;
-  background: var(--night);
-  color: var(--color-paper);
+  background: var(--color-blush);
+  color: var(--color-ink);
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -63,18 +71,19 @@ body {
 .title {
   font-family: var(--font-display);
   font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 72;
-  font-weight: 500;
+  font-weight: 520;
   letter-spacing: -0.015em;
   line-height: 1.05;
   font-size: clamp(2rem, 6.4vw, 3.6rem);
+  color: var(--color-ink);
   text-wrap: balance;
 }
 
 .hint {
-  font-size: clamp(0.95rem, 2.6vw, 1.1rem);
+  font-size: clamp(0.98rem, 2.6vw, 1.1rem);
   line-height: 1.5;
-  color: color-mix(in oklab, var(--color-lavender) 85%, white);
-  max-width: 34ch;
+  color: var(--color-ink-soft);
+  max-width: 36ch;
   text-wrap: pretty;
 }
 
@@ -83,7 +92,7 @@ body {
 }
 
 .name-gradient {
-  background: linear-gradient(100deg, #e7dcff 0%, #c9b6ff 22%, #a56bff 48%, #ff8fc7 78%, #ffd6ea 100%);
+  background: linear-gradient(100deg, #4a1fa8 0%, #6a33d6 30%, #a43fc4 58%, #d93d83 82%, #ee5f9f 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -104,20 +113,23 @@ body {
   font-weight: 600;
   font-size: 1.05rem;
   letter-spacing: 0.005em;
-  color: #2a1250;
-  background: var(--color-paper);
+  color: #ffffff;
+  background: linear-gradient(180deg, #7a43e6 0%, #6a33d6 100%);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.5) inset,
-    0 10px 30px -8px rgba(165, 107, 255, 0.75),
-    0 0 46px -10px rgba(255, 143, 199, 0.8);
-  transition: transform 0.2s ease, box-shadow 0.3s ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 0 5px rgba(201, 182, 255, 0.35),
+    0 14px 30px -10px rgba(106, 51, 214, 0.65),
+    0 10px 40px -12px rgba(217, 61, 131, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.3s ease, filter 0.2s ease;
 }
 .btn:hover {
   transform: translateY(-2px);
+  filter: brightness(1.06);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.6) inset,
-    0 16px 40px -8px rgba(165, 107, 255, 0.95),
-    0 0 60px -6px rgba(255, 143, 199, 0.9);
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 0 6px rgba(255, 156, 203, 0.35),
+    0 18px 36px -10px rgba(106, 51, 214, 0.75),
+    0 14px 46px -12px rgba(217, 61, 131, 0.55);
 }
 .btn:active {
   transform: translateY(1px) scale(0.98);
@@ -130,9 +142,12 @@ button:focus-visible {
   outline-offset: 4px;
 }
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: not-allowed;
   transform: none;
+}
+.btn .heart {
+  color: #ffc2de;
 }
 
 .btn-ghost {
@@ -142,18 +157,19 @@ button:focus-visible {
   padding: 0.75rem 1.3rem;
   border-radius: 999px;
   cursor: pointer;
-  color: var(--color-mist);
+  color: var(--color-amethyst);
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 560;
   font-size: 0.98rem;
-  background: rgba(201, 182, 255, 0.08);
-  border: 1px solid rgba(201, 182, 255, 0.28);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(106, 51, 214, 0.22);
   backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px -10px rgba(106, 51, 214, 0.35);
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 .btn-ghost:hover {
-  background: rgba(201, 182, 255, 0.16);
-  border-color: rgba(201, 182, 255, 0.5);
+  background: #ffffff;
+  border-color: rgba(106, 51, 214, 0.45);
 }
 
 .icon-btn {
@@ -163,36 +179,35 @@ button:focus-visible {
   height: 42px;
   border-radius: 999px;
   cursor: pointer;
-  color: var(--color-mist);
-  background: rgba(26, 11, 46, 0.45);
-  border: 1px solid rgba(201, 182, 255, 0.22);
+  color: var(--color-amethyst);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(106, 51, 214, 0.18);
   backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px -8px rgba(106, 51, 214, 0.35);
   transition: background 0.2s ease;
 }
 .icon-btn:hover {
-  background: rgba(123, 63, 228, 0.35);
+  background: #ffffff;
 }
 
-/* Aurora backdrop */
+/* Soft pastel aurora behind everything */
 .aurora {
   position: absolute;
   inset: -20%;
-  filter: blur(60px) saturate(120%);
-  opacity: 0.9;
+  filter: blur(70px);
   pointer-events: none;
 }
 .aurora > div {
   position: absolute;
   border-radius: 50%;
-  mix-blend-mode: screen;
 }
 
 .grain {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
@@ -200,37 +215,35 @@ button:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(10, 3, 22, 0.75) 100%);
+  background: radial-gradient(ellipse at 50% 42%, transparent 55%, rgba(226, 196, 240, 0.4) 100%);
 }
 
-/* Paper */
+/* Paper and cards */
 .paper {
-  background:
-    radial-gradient(120% 80% at 10% 0%, #fffaff 0%, transparent 60%),
-    linear-gradient(180deg, #fbf4ff 0%, #f3e8ff 100%);
-  color: #33175f;
+  background: linear-gradient(180deg, #ffffff 0%, #fff8fb 100%);
+  color: var(--color-ink);
+  border: 1px solid #f1e3f1;
   box-shadow:
-    0 30px 60px -20px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+    0 28px 56px -24px rgba(91, 43, 191, 0.38),
+    0 4px 12px -4px rgba(217, 61, 131, 0.12);
 }
 .paper.paper-lines {
   background-image:
     repeating-linear-gradient(
-    180deg,
-    transparent 0,
-    transparent calc(1.9em - 1px),
-    rgba(123, 63, 228, 0.12) calc(1.9em - 1px),
-    rgba(123, 63, 228, 0.12) 1.9em
-  ),
-    radial-gradient(120% 80% at 10% 0%, #fffaff 0%, transparent 60%),
-    linear-gradient(180deg, #fbf4ff 0%, #f3e8ff 100%);
-  background-attachment: local, scroll, scroll;
+      180deg,
+      transparent 0,
+      transparent calc(1.9em - 1px),
+      rgba(106, 51, 214, 0.14) calc(1.9em - 1px),
+      rgba(106, 51, 214, 0.14) 1.9em
+    ),
+    linear-gradient(180deg, #ffffff 0%, #fff8fb 100%);
+  background-attachment: local, scroll;
 }
 
 /* Fairy light twinkle */
 @keyframes twinkle {
-  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
-  50% { opacity: 0.35; filter: drop-shadow(0 0 1px currentColor); }
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 5px currentColor); }
+  50% { opacity: 0.45; filter: drop-shadow(0 0 1px currentColor); }
 }
 .bulb {
   animation: twinkle 2.4s ease-in-out infinite;
@@ -244,7 +257,7 @@ button:focus-visible {
   width: 2px;
   height: 1em;
   margin-left: 2px;
-  background: #7b3fe4;
+  background: var(--color-amethyst);
   vertical-align: -0.12em;
   animation: caret 0.8s steps(1) infinite;
 }
@@ -265,13 +278,6 @@ button:focus-visible {
   width: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bulb,
-  .caret {
-    animation: none;
-  }
-}
-
 @keyframes sway {
   0%, 100% { transform: rotate(-2.5deg); }
   50% { transform: rotate(2.5deg); }
@@ -281,6 +287,11 @@ button:focus-visible {
   transform-origin: 100px 200px;
   animation: sway 5s ease-in-out infinite;
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .sway { animation: none; }
+  .bulb,
+  .caret,
+  .sway {
+    animation: none;
+  }
 }

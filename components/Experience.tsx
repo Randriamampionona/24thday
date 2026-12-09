@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Background from "./Background";
 import CursorSparkles from "./CursorSparkles";
+import LanguageToggle from "./ui/LanguageToggle";
 import { sound } from "@/lib/sound";
+import { LocaleProvider, useT } from "@/lib/i18n";
 import Gate from "./scenes/Gate";
 import GiftScene from "./scenes/GiftScene";
 import Reveal from "./scenes/Reveal";
@@ -32,6 +34,15 @@ function exitFullscreen() {
 }
 
 export default function Experience() {
+  return (
+    <LocaleProvider>
+      <Stage />
+    </LocaleProvider>
+  );
+}
+
+function Stage() {
+  const t = useT();
   const [scene, setScene] = useState(0);
   const [run, setRun] = useState(0);
   const [opened, setOpened] = useState<number[]>([]);
@@ -50,7 +61,7 @@ export default function Experience() {
     };
   }, []);
 
-  // Dev / preview helper: ?scene=5 jumps straight to a scene.
+  // Preview helper: ?scene=5 jumps straight to a scene.
   useEffect(() => {
     const s = new URLSearchParams(window.location.search).get("scene");
     if (s && !Number.isNaN(+s)) setScene(Math.max(0, Math.min(TOTAL - 1, +s)));
@@ -107,53 +118,59 @@ export default function Experience() {
         </motion.section>
       </AnimatePresence>
 
-      {/* Top bar: progress + controls */}
-      {scene > 0 && (
-        <motion.div
-          className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-center justify-between px-4"
-          style={{ paddingTop: "max(0.9rem, env(safe-area-inset-top))" }}
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-        >
-          <div className="w-[92px]" />
-          <ol className="flex items-center gap-1.5" aria-label={`Part ${scene} of ${TOTAL - 1}`}>
+      {/* Top bar: language + progress + controls */}
+      <motion.div
+        className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-center justify-between gap-2 px-3 sm:px-4"
+        style={{ paddingTop: "max(0.9rem, env(safe-area-inset-top))" }}
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+      >
+        <div className="pointer-events-auto flex w-[96px]">
+          <LanguageToggle />
+        </div>
+
+        {scene > 0 ? (
+          <ol className="flex items-center gap-1.5" aria-label={t.ui.progress(scene, TOTAL - 1)}>
             {Array.from({ length: TOTAL - 1 }, (_, i) => (
               <motion.li
                 key={i}
                 className="h-1.5 rounded-full"
                 animate={{
-                  width: i + 1 === scene ? 22 : 6,
-                  backgroundColor: i + 1 <= scene ? "#ff8fc7" : "rgba(201,182,255,0.3)",
+                  width: i + 1 === scene ? 20 : 6,
+                  backgroundColor: i + 1 <= scene ? "#d93d83" : "rgba(106,51,214,0.2)",
                 }}
                 transition={{ duration: 0.5 }}
               />
             ))}
           </ol>
-          <div className="pointer-events-auto flex w-[92px] justify-end gap-2">
+        ) : (
+          <span />
+        )}
+
+        <div className="pointer-events-auto flex w-[96px] justify-end gap-2">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => sound.toggle()}
+            aria-label={muted ? t.ui.soundOn : t.ui.soundOff}
+            title={muted ? t.ui.soundOn : t.ui.soundOff}
+          >
+            {muted ? <IconMuted /> : <IconSound />}
+          </button>
+          {fsSupported && (
             <button
               type="button"
               className="icon-btn"
-              onClick={() => sound.toggle()}
-              aria-label={muted ? "Turn sound on" : "Turn sound off"}
-              title={muted ? "Sound on" : "Sound off"}
+              onClick={() => (isFs ? exitFullscreen() : enterFullscreen())}
+              aria-label={isFs ? t.ui.exitFullscreen : t.ui.fullscreen}
+              title={isFs ? t.ui.exitFullscreen : t.ui.fullscreen}
             >
-              {muted ? <IconMuted /> : <IconSound />}
+              {isFs ? <IconShrink /> : <IconExpand />}
             </button>
-            {fsSupported && (
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => (isFs ? exitFullscreen() : enterFullscreen())}
-                aria-label={isFs ? "Exit full screen" : "Full screen"}
-                title={isFs ? "Exit full screen" : "Full screen"}
-              >
-                {isFs ? <IconShrink /> : <IconExpand />}
-              </button>
-            )}
-          </div>
-        </motion.div>
-      )}
+          )}
+        </div>
+      </motion.div>
 
       <CursorSparkles />
     </main>

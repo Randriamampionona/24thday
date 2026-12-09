@@ -35,8 +35,8 @@ const GiftBox = forwardRef<SVGSVGElement, Props>(function GiftBox(
           <stop offset="1" stopColor={ribbon} />
         </linearGradient>
         <radialGradient id={id("ray")} gradientUnits="userSpaceOnUse" cx="120" cy="112" r="200">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="0.35" stopColor="#ffd6ea" stopOpacity="0.55" />
+          <stop offset="0" stopColor="#ffd27a" stopOpacity="0.95" />
+          <stop offset="0.35" stopColor="#ff9ccb" stopOpacity="0.6" />
           <stop offset="1" stopColor="#c9b6ff" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={id("glow")}>
@@ -61,7 +61,7 @@ const GiftBox = forwardRef<SVGSVGElement, Props>(function GiftBox(
       </g>
 
       {/* shadow */}
-      <ellipse cx="120" cy="236" rx="92" ry="10" fill="#000" opacity="0.35" />
+      <ellipse cx="120" cy="236" rx="92" ry="10" fill="#5b2bbf" opacity="0.16" />
 
       {/* body */}
       <g data-part="body">
@@ -92,9 +92,9 @@ const GiftBox = forwardRef<SVGSVGElement, Props>(function GiftBox(
 
         {tag && (
           <g transform="rotate(-12 196 112)">
-            <path d="M150 94 C 170 100, 184 104, 196 112" stroke="#e7dcff" strokeWidth="1.5" fill="none" />
+            <path d="M150 94 C 170 100, 184 104, 196 112" stroke="#b893ef" strokeWidth="1.5" fill="none" />
             <g transform="translate(184 108)">
-              <path d="M0 10 L14 0 H84 a6 6 0 0 1 6 6 V34 a6 6 0 0 1 -6 6 H14 L0 30 Z" fill="#fbf4ff" />
+              <path d="M0 10 L14 0 H84 a6 6 0 0 1 6 6 V34 a6 6 0 0 1 -6 6 H14 L0 30 Z" fill="#ffffff" stroke="#e6d6fb" strokeWidth="1.2" />
               <circle cx="10" cy="20" r="3" fill="#c9b6ff" />
               <text x="52" y="26" textAnchor="middle" fontFamily="Caveat, cursive" fontSize="17" fontWeight="700" fill="#4c2a9a">
                 {tag}

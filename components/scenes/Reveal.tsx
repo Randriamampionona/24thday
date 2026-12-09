@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { birthday } from "@/content/birthday";
+import { profile } from "@/content/birthday";
+import { useT } from "@/lib/i18n";
 import { Cta, SceneFrame, ease } from "../ui/Bits";
 import { burst, drizzle } from "@/lib/confetti";
 import { sound } from "@/lib/sound";
 
 export default function Reveal({ onNext }: { onNext: () => void }) {
-  const lines = birthday.reveal.lines;
+  const t = useT();
+  const lines = t.reveal.lines;
   const [step, setStep] = useState(0);
   const [count, setCount] = useState(0);
   const [done, setDone] = useState(false);
@@ -30,7 +32,7 @@ export default function Reveal({ onNext }: { onNext: () => void }) {
       n += 1;
       setCount(n);
       sound.tick();
-      if (n >= birthday.age) {
+      if (n >= profile.age) {
         setDone(true);
         const r = numRef.current?.getBoundingClientRect();
         if (r) burst((r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight, 140);
@@ -38,7 +40,7 @@ export default function Reveal({ onNext }: { onNext: () => void }) {
         sound.sparkle();
         return;
       }
-      const remaining = birthday.age - n;
+      const remaining = profile.age - n;
       timer = setTimeout(go, remaining < 5 ? 260 - remaining * 30 : 55);
     };
     timer = setTimeout(go, 900);
@@ -52,7 +54,7 @@ export default function Reveal({ onNext }: { onNext: () => void }) {
         {lines.map((l, i) => (
           <motion.p
             key={i}
-            className={i === 0 ? "hand text-4xl text-rose sm:text-5xl" : "title"}
+            className={i === 0 ? "hand text-4xl font-bold text-rose sm:text-5xl" : "title"}
             style={i === 0 ? undefined : { fontSize: "clamp(1.5rem, 5vw, 2.6rem)" }}
             initial={{ opacity: 0, y: 14, filter: "blur(10px)" }}
             animate={step > i ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
@@ -74,7 +76,7 @@ export default function Reveal({ onNext }: { onNext: () => void }) {
                 {done && (
                   <motion.span
                     className="absolute left-1/2 top-1/2 -z-10 block h-[140%] w-[140%] -translate-x-1/2 -translate-y-1/2 rounded-full"
-                    style={{ background: "radial-gradient(circle, rgba(255,143,199,0.45), rgba(123,63,228,0) 65%)" }}
+                    style={{ background: "radial-gradient(circle, rgba(255,156,203,0.55), rgba(201,182,255,0.25) 40%, rgba(255,255,255,0) 68%)" }}
                     initial={{ scale: 0.3, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ duration: 1.2 }}
@@ -82,7 +84,7 @@ export default function Reveal({ onNext }: { onNext: () => void }) {
                 )}
                 <span
                   className="display name-gradient block italic tabular-nums"
-                  style={{ fontSize: "clamp(8rem, 34vw, 15rem)", fontWeight: 600, filter: "drop-shadow(0 8px 40px rgba(165,107,255,0.55))" }}
+                  style={{ fontSize: "clamp(8rem, 34vw, 15rem)", fontWeight: 600, filter: "drop-shadow(0 10px 30px rgba(106,51,214,0.3))" }}
                 >
                   {count}
                 </span>
@@ -92,17 +94,17 @@ export default function Reveal({ onNext }: { onNext: () => void }) {
         </div>
 
         <motion.p
-          className="hand text-3xl text-lavender"
+          className="hand text-3xl font-bold text-rose"
           initial={{ opacity: 0 }}
           animate={{ opacity: done ? 1 : 0 }}
           transition={{ delay: 0.4, duration: 0.8 }}
         >
-          and somehow even more beautiful
+          {t.reveal.after}
         </motion.p>
       </div>
       <div className="flex h-16 items-center">
         <Cta onClick={onNext} show={done} delay={1}>
-          {birthday.reveal.button}
+          {t.reveal.button}
         </Cta>
       </div>
     </SceneFrame>

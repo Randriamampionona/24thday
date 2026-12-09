@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { birthday } from "@/content/birthday";
+import { useT } from "@/lib/i18n";
 import { Cta, Heading, SceneFrame, ease } from "../ui/Bits";
 import { burst, cannons } from "@/lib/confetti";
 import { sound } from "@/lib/sound";
 
-const COLORS = ["#a56bff", "#ff8fc7", "#7b3fe4", "#f25c9a", "#c9b6ff", "#ffd27a"];
+const COLORS = ["#a56bff", "#ff8fc7", "#6a33d6", "#e0458b", "#c4a5f5", "#f5bf4f"];
 const SPOTS: [number, number][] = [
   [14, 30], [38, 6], [62, 26], [86, 6], [28, 60], [74, 58], [50, 70], [8, 4],
 ];
@@ -15,7 +15,7 @@ const SPOTS: [number, number][] = [
 function Balloon({ color }: { color: string }) {
   return (
     <svg viewBox="0 0 80 170" className="w-full overflow-visible" aria-hidden>
-      <path d="M40 104 C 34 120, 48 132, 40 146 S 36 162, 42 170" stroke="#e7dcff" strokeOpacity="0.6" strokeWidth="1.4" fill="none" />
+      <path d="M40 104 C 34 120, 48 132, 40 146 S 36 162, 42 170" stroke="#a98bd6" strokeOpacity="0.8" strokeWidth="1.4" fill="none" />
       <path d="M40 4 C 66 4, 78 26, 78 46 C 78 74, 56 96, 40 100 C 24 96, 2 74, 2 46 C 2 26, 14 4, 40 4 Z" fill={color} />
       <path d="M40 4 C 66 4, 78 26, 78 46 C 78 74, 56 96, 40 100 C 52 86, 64 66, 62 44 C 60 22, 52 8, 40 4 Z" fill="#000" opacity="0.14" />
       <ellipse cx="24" cy="30" rx="7" ry="13" fill="#fff" opacity="0.45" transform="rotate(20 24 30)" />
@@ -25,14 +25,15 @@ function Balloon({ color }: { color: string }) {
 }
 
 export default function Balloons({ onNext }: { onNext: () => void }) {
-  const reasons = birthday.balloons.reasons;
+  const t = useT();
+  const reasons = t.balloons.reasons;
   const [popped, setPopped] = useState<number[]>([]);
   const allDone = popped.length === reasons.length;
 
   const pop = (i: number, e: React.MouseEvent) => {
     if (popped.includes(i)) return;
     sound.pop();
-    burst(e.clientX / innerWidth, e.clientY / innerHeight, 40, [COLORS[i % COLORS.length], "#ffffff", "#ffd6ea"]);
+    burst(e.clientX / innerWidth, e.clientY / innerHeight, 40, [COLORS[i % COLORS.length], "#ff9ccb", "#c9b6ff"]);
     const next = [...popped, i];
     setPopped(next);
     if (next.length === reasons.length) {
@@ -47,7 +48,7 @@ export default function Balloons({ onNext }: { onNext: () => void }) {
 
   return (
     <SceneFrame>
-      <Heading title={birthday.balloons.title} hint={birthday.balloons.hint} />
+      <Heading title={t.balloons.title} hint={t.balloons.hint} />
 
       <div className="relative w-full max-w-[560px] flex-1" style={{ maxHeight: "40vh", minHeight: 210 }}>
         {reasons.map((_, i) => {
@@ -58,7 +59,7 @@ export default function Balloons({ onNext }: { onNext: () => void }) {
               {!isPopped && (
                 <motion.button
                   type="button"
-                  aria-label={`Pop balloon ${i + 1}`}
+                  aria-label={t.balloons.pop(i + 1)}
                   className="absolute w-[clamp(54px,13vw,82px)] cursor-pointer"
                   style={{ left: `${x}%`, top: `${y}%`, translateX: "-50%" }}
                   initial={{ y: 400, opacity: 0 }}
@@ -81,12 +82,12 @@ export default function Balloons({ onNext }: { onNext: () => void }) {
 
         {allDone && (
           <motion.p
-            className="hand absolute inset-0 grid place-items-center text-center text-4xl text-rose"
+            className="hand absolute inset-0 grid place-items-center text-center text-4xl font-bold text-rose"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3, duration: 0.8, ease }}
           >
-            …and a thousand more.
+            {t.balloons.more}
           </motion.p>
         )}
       </div>
@@ -95,8 +96,8 @@ export default function Balloons({ onNext }: { onNext: () => void }) {
       <div className="relative mb-4 grid h-[clamp(118px,19vh,150px)] w-[min(88vw,420px)] place-items-center">
         <AnimatePresence>
           {latest < 0 && (
-            <motion.p className="hand text-2xl text-lavender/80" exit={{ opacity: 0 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}>
-              Tap a balloon
+            <motion.p className="hand text-2xl font-bold text-ink-soft" exit={{ opacity: 0 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}>
+              {t.balloons.tap}
             </motion.p>
           )}
         </AnimatePresence>
@@ -117,10 +118,8 @@ export default function Balloons({ onNext }: { onNext: () => void }) {
               transition={{ type: "spring", stiffness: 160, damping: 18 }}
               style={{ zIndex: 10 - depth }}
             >
-              <span className="text-xs font-semibold text-amethyst/70">
-                Reason {k + 1} of {reasons.length}
-              </span>
-              <span className="hand mt-1 text-[clamp(1.5rem,5vw,1.9rem)] leading-tight text-[#33175f]">{reasons[b]}</span>
+              <span className="text-xs font-semibold text-amethyst">{t.balloons.reasonLabel(k + 1, reasons.length)}</span>
+              <span className="hand mt-1 text-[clamp(1.5rem,5vw,1.9rem)] leading-tight text-ink">{reasons[b]}</span>
             </motion.div>
           );
         })}
@@ -128,7 +127,7 @@ export default function Balloons({ onNext }: { onNext: () => void }) {
 
       <div className="flex h-16 items-center">
         <Cta onClick={onNext} show={allDone} delay={1.2}>
-          {birthday.balloons.button}
+          {t.balloons.button}
         </Cta>
       </div>
     </SceneFrame>

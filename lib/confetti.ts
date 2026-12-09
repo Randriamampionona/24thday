@@ -1,7 +1,7 @@
 import confetti from "canvas-confetti";
 
-export const PALETTE = ["#7b3fe4", "#a56bff", "#c9b6ff", "#ff8fc7", "#f25c9a", "#ffd27a", "#ffffff"];
-const PURPLES = ["#5b2bbf", "#7b3fe4", "#a56bff", "#c9b6ff", "#e7dcff"];
+export const PALETTE = ["#6a33d6", "#a56bff", "#c9b6ff", "#ff8fc7", "#d93d83", "#f2b544", "#ef6aa8"];
+const PURPLES = ["#5b2bbf", "#6a33d6", "#a56bff", "#c9b6ff", "#b893ef"];
 
 let heart: confetti.Shape | null = null;
 function heartShape() {
@@ -64,7 +64,7 @@ export function hearts(x = 0.5, y = 0.6, count = 24) {
     drift: 0,
     origin: { x, y },
     shapes: h ? [h] : ["circle"],
-    colors: ["#ff8fc7", "#f25c9a", "#c9b6ff", "#a56bff"],
+    colors: ["#ff8fc7", "#d93d83", "#b893ef", "#a56bff"],
     zIndex: 60,
   });
 }
@@ -98,7 +98,7 @@ export function fireworks(ms = 6000) {
     if (stopped || Date.now() > end) return;
     const x = 0.15 + Math.random() * 0.7;
     const y = 0.15 + Math.random() * 0.3;
-    const set = Math.random() < 0.5 ? PURPLES : ["#ff8fc7", "#f25c9a", "#ffd27a", "#ffffff"];
+    const set = Math.random() < 0.5 ? PURPLES : ["#ff8fc7", "#d93d83", "#f2b544", "#ef6aa8"];
     confetti({
       particleCount: reduced() ? 25 : 70,
       spread: 360,

@@ -70,7 +70,7 @@ export default function Bouquet({ className, id = "bq" }: { className?: string; 
       </g>
 
       {/* paper cone */}
-      <path d="M40 112 L100 250 L160 112 Q100 132 40 112 Z" fill={`url(#${id}-paper)`} />
+      <path d="M40 112 L100 250 L160 112 Q100 132 40 112 Z" fill={`url(#${id}-paper)`} stroke="#cdb6f2" strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M40 112 L100 250 L72 120 Z" fill="#fff" opacity="0.35" />
       <path d="M160 112 L100 250 L128 122 Z" fill="#7b3fe4" opacity="0.18" />
       {/* bow */}

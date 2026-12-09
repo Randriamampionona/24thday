@@ -1,6 +1,6 @@
 # For Miora — 24th birthday surprise
 
-A single-page, full-screen birthday experience built with Next.js 16, Motion (Framer Motion), GSAP and canvas-confetti. Violet night sky, rose accents, synthesised music-box sound (no audio files), and ten scenes that flow into each other:
+A single-page, full-screen birthday experience built with Next.js 16, Motion (Framer Motion), GSAP and canvas-confetti. Soft blush-white canvas with purple and rose accents, French by default with an English switch (FR / EN, top-left), synthesised music-box sound (no audio files), and ten scenes that flow into each other:
 
 1. **Gate**: "Ma, this one is for you." Tapping opens full screen and starts the music. It can show an optional countdown.
 2. **Gift**: a wrapped box with a "To my Ma" tag. Unwrap it for light rays and confetti.
@@ -20,13 +20,15 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-Tip: `http://localhost:3000/?scene=7` jumps straight to a scene (0–9) while you edit.
+Tips while you edit:
+- `?scene=7` jumps straight to a scene (0–9)
+- `?lang=en` opens in English (French is the default; her last choice is remembered on her device)
 
 ## Personalise
 
-**All text lives in `content/birthday.ts`**: names, reasons, coupons, captions, the letter. Edit it freely.
+**All text lives in `content/birthday.ts`**: names, reasons, coupons, captions, the letter, in two blocks: `copy.fr` (default) and `copy.en`. Edit both so the two languages say the same thing. Names, age, photo paths and gift colours are in `profile` at the top.
 
-**Photos:** replace `public/photos/01.jpg` … `20.jpg` with real photos. Keep the same names, or change the `src` paths in `content/birthday.ts`. Portrait 4:5 looks best, but any size works because Next.js resizes them. Edit the 20 captions in the same file.
+**Photos:** replace `public/photos/01.jpg` … `20.jpg` with real photos, keeping the same names (or change `profile.photos`). Portrait 4:5 looks best, but any size works because Next.js resizes them. Edit the 20 captions in `copy.fr.gallery.captions` and `copy.en.gallery.captions`.
 
 **Countdown lock (optional):** set `unlockAt` in `content/birthday.ts`, e.g. `"2026-12-12T00:00:00+03:00"`. Until then, the first screen shows a countdown. Add `?preview` to the URL to bypass it yourself.
 
@@ -40,7 +42,7 @@ The microphone ("blow into the mic") only works over HTTPS, which Vercel provide
 
 ## Link preview
 
-- `public/og.jpg`: 1200×630 preview image (Open Graph + Twitter card)
+- `public/og.jpg`: 1200×630 preview image (Open Graph + Twitter card), in French like the default language
 - `app/icon.png`, `app/apple-icon.png`, `public/icon-192.png`, `public/icon-512.png`: favicon and home-screen icons
 - `app/manifest.ts`: "Add to Home Screen" opens it full screen on phones (iPhone Safari has no full-screen API, so this is the way to get true full screen there)
 
@@ -53,4 +55,4 @@ The microphone ("blow into the mic") only works over HTTPS, which Vercel provide
 - Canvas 2D for the starfield, floating hearts and cursor sparkles; Web Audio API for every sound
 - Fonts are self-hosted via Fontsource: Fraunces (display) and Caveat (handwriting)
 
-Respects `prefers-reduced-motion`, has keyboard focus states, and the sound can be muted at any time from the top-right button.
+Respects `prefers-reduced-motion`, has keyboard focus states, text colours meet WCAG contrast on the blush background, and the sound can be muted at any time from the top-right button.

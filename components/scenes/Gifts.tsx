@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import gsap from "gsap";
-import { birthday } from "@/content/birthday";
+import { profile } from "@/content/birthday";
+import { useT } from "@/lib/i18n";
 import GiftBox from "../art/GiftBox";
 import Coupon from "../ui/Coupon";
 import { Cta, Heading, SceneFrame, ease } from "../ui/Bits";
@@ -19,7 +20,8 @@ export default function Gifts({
   opened: number[];
   setOpened: (fn: (o: number[]) => number[]) => void;
 }) {
-  const items = birthday.gifts.items;
+  const t = useT();
+  const items = t.gifts.items.map((it, i) => ({ ...it, ...profile.giftColors[i % profile.giftColors.length] }));
   const [active, setActive] = useState<number | null>(null);
   const refs = useRef<(SVGSVGElement | null)[]>([]);
   const allDone = opened.length === items.length;
@@ -44,7 +46,7 @@ export default function Gifts({
       setTimeout(() => {
         sound.pop();
         sound.sparkle();
-        burst((r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight, 70, [items[i].ribbon, items[i].box, "#ffffff"]);
+        burst((r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight, 70, [items[i].ribbon, items[i].box, "#ff9ccb"]);
       }, 380);
     }
     setTimeout(() => {
@@ -61,7 +63,7 @@ export default function Gifts({
 
   return (
     <SceneFrame>
-      <Heading title={birthday.gifts.title} hint={birthday.gifts.hint} />
+      <Heading title={t.gifts.title} hint={t.gifts.hint} />
 
       <div className="grid w-[min(90vw,820px)] grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
         {items.map((it, i) => {
@@ -76,7 +78,7 @@ export default function Gifts({
               transition={{ delay: 0.5 + i * 0.12, type: "spring", stiffness: 140, damping: 14 }}
               whileHover={{ y: -6 }}
               onClick={() => open(i)}
-              aria-label={isOpen ? `Look at gift ${i + 1}: ${it.title}` : `Open gift ${i + 1}`}
+              aria-label={isOpen ? t.gifts.viewAria(i + 1, it.title) : t.gifts.openAria(i + 1)}
             >
               <motion.div
                 className="w-[clamp(110px,min(30vw,22dvh),170px)]"
@@ -93,7 +95,9 @@ export default function Gifts({
                   className="w-full overflow-visible"
                 />
               </motion.div>
-              <span className={`hand text-xl leading-none ${isOpen ? "text-rose" : "text-lavender/70"}`}>{isOpen ? "opened ♥" : `gift ${i + 1}`}</span>
+              <span className={`hand text-xl font-bold leading-none ${isOpen ? "text-rose" : "text-ink-soft"}`}>
+                {isOpen ? `${t.gifts.openedLabel} ♥` : t.gifts.giftLabel(i + 1)}
+              </span>
             </motion.button>
           );
         })}
@@ -102,12 +106,10 @@ export default function Gifts({
       <div className="flex h-16 items-center">
         {allDone ? (
           <Cta onClick={onNext} delay={0.4}>
-            {birthday.gifts.button}
+            {t.gifts.button}
           </Cta>
         ) : (
-          <p className="hand text-2xl text-lavender/80">
-            {opened.length} of {items.length} opened
-          </p>
+          <p className="hand text-2xl font-bold text-ink-soft">{t.gifts.count(opened.length, items.length)}</p>
         )}
       </div>
 
@@ -115,7 +117,7 @@ export default function Gifts({
         {active !== null && (
           <motion.div
             className="fixed inset-0 z-[55] flex flex-col items-center justify-center gap-6 px-4"
-            style={{ background: "rgba(18,7,31,0.7)", backdropFilter: "blur(10px)" }}
+            style={{ background: "rgba(255,246,249,0.78)", backdropFilter: "blur(12px)" }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -145,8 +147,8 @@ export default function Gifts({
               }}
               autoFocus
             >
-              {birthday.gifts.close}
-              <span aria-hidden style={{ color: "#f25c9a" }}>♥</span>
+              {t.gifts.close}
+              <span aria-hidden className="heart">♥</span>
             </motion.button>
           </motion.div>
         )}

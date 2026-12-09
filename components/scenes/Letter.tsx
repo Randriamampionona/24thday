@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { birthday } from "@/content/birthday";
+import { useT } from "@/lib/i18n";
 import { Cta, Heading, SceneFrame, ease } from "../ui/Bits";
 import { hearts } from "@/lib/confetti";
 import { sound } from "@/lib/sound";
@@ -10,20 +10,29 @@ import { sound } from "@/lib/sound";
 type Phase = "closed" | "opening" | "reading";
 
 function Envelope({ phase, onOpen }: { phase: Phase; onOpen: () => void }) {
+  const t = useT();
   const open = phase !== "closed";
   return (
     <motion.button
       type="button"
       onClick={onOpen}
-      aria-label={birthday.letter.open}
+      aria-label={t.letter.open}
       className="relative block w-[min(82vw,420px)] cursor-pointer"
       style={{ aspectRatio: "3 / 2", perspective: 900 }}
       initial={{ y: 40, opacity: 0, rotate: -4 }}
       animate={open ? { y: 30, opacity: 1, rotate: 0 } : { y: [0, -8, 0], opacity: 1, rotate: [-2, 1, -2] }}
-      transition={open ? { duration: 0.6 } : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+      transition={
+        open
+          ? { duration: 0.6 }
+          : {
+              opacity: { duration: 0.6 },
+              y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
+              rotate: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
+            }
+      }
     >
       {/* back */}
-      <div className="absolute inset-0 rounded-xl" style={{ background: "linear-gradient(160deg,#5b2bbf,#3b1a7a)", boxShadow: "0 30px 60px -20px rgba(0,0,0,0.7)" }} />
+      <div className="absolute inset-0 rounded-xl" style={{ background: "linear-gradient(160deg,#5b2bbf,#3b1a7a)", boxShadow: "0 30px 50px -22px rgba(91,43,191,0.6)" }} />
       {/* letter inside */}
       <motion.div
         className="paper paper-lines absolute inset-x-[7%] top-[8%] h-[84%] rounded-md px-4 pt-3"
@@ -31,7 +40,7 @@ function Envelope({ phase, onOpen }: { phase: Phase; onOpen: () => void }) {
         transition={{ delay: 0.55, duration: 0.8, ease }}
         style={{ zIndex: 2 }}
       >
-        <p className="hand text-left text-xl text-[#4c2a9a]">{birthday.letter.greeting}</p>
+        <p className="hand text-left text-xl font-bold text-amethyst">{t.letter.greeting}</p>
       </motion.div>
       {/* front pocket */}
       <svg viewBox="0 0 300 200" className="absolute inset-0 h-full w-full" style={{ zIndex: 3 }} aria-hidden>
@@ -68,7 +77,7 @@ function Envelope({ phase, onOpen }: { phase: Phase; onOpen: () => void }) {
             }}
             exit={{ scale: 1.4, opacity: 0, rotate: 30, transition: { duration: 0.35 } }}
           >
-            {birthday.letter.seal}
+            {t.letter.seal}
           </motion.span>
         )}
       </AnimatePresence>
@@ -77,9 +86,19 @@ function Envelope({ phase, onOpen }: { phase: Phase; onOpen: () => void }) {
 }
 
 export default function Letter({ onNext }: { onNext: () => void }) {
+  const t = useT();
   const [phase, setPhase] = useState<Phase>("closed");
-  const full = useMemo(() => birthday.letter.paragraphs.join("\n\n"), []);
+  const full = useMemo(() => t.letter.paragraphs.join("\n\n"), [t]);
   const [shown, setShown] = useState(0);
+
+  // Switching language while reading shows the whole letter in the new language.
+  const prevFull = useRef(full);
+  useEffect(() => {
+    if (prevFull.current !== full) {
+      prevFull.current = full;
+      setShown((s) => (s > 0 ? full.length : 0));
+    }
+  }, [full]);
   const typedDone = shown >= full.length;
   const box = useRef<HTMLDivElement>(null);
 
@@ -117,11 +136,11 @@ export default function Letter({ onNext }: { onNext: () => void }) {
       <AnimatePresence mode="wait">
         {phase !== "reading" ? (
           <motion.div key="env" className="flex flex-1 flex-col items-center justify-between" exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.4 } }}>
-            <Heading title={birthday.letter.title} hint={birthday.letter.hint} />
+            <Heading title={t.letter.title} hint={t.letter.hint} />
             <Envelope phase={phase} onOpen={open} />
             <div className="flex h-16 items-center">
               <Cta onClick={open} show={phase === "closed"} delay={1}>
-                {birthday.letter.open}
+                {t.letter.open}
               </Cta>
             </div>
           </motion.div>
@@ -140,32 +159,32 @@ export default function Letter({ onNext }: { onNext: () => void }) {
               style={{ maxHeight: "68dvh", fontSize: "clamp(1.35rem, 4.6vw, 1.7rem)", lineHeight: "1.9em", paddingTop: "1.9em", paddingBottom: "1.9em" }}
             >
               <div className="hand" style={{ lineHeight: "1.9em" }}>
-                <p className="font-bold text-[#4c2a9a]">{birthday.letter.greeting}</p>
+                <p className="font-bold text-amethyst">{t.letter.greeting}</p>
                 {paragraphs.map((p, i) => (
-                  <p key={i} className="text-[#33175f]" style={{ textIndent: i === 0 ? 0 : "1.4em" }}>
+                  <p key={i} className="text-ink" style={{ textIndent: i === 0 ? 0 : "1.4em" }}>
                     {p}
                     {i === paragraphs.length - 1 && !typedDone && <span className="caret" />}
                   </p>
                 ))}
                 <motion.p
-                  className="text-right font-bold text-rose-deep"
+                  className="text-right font-bold text-rose-ink"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: typedDone ? 1 : 0 }}
                   transition={{ duration: 0.8 }}
                 >
-                  {birthday.letter.signature}
+                  {t.letter.signature}
                 </motion.p>
               </div>
-              <span aria-hidden className="absolute right-4 top-3 rotate-12 text-2xl text-rose/80">♥</span>
+              <span aria-hidden className="absolute right-4 top-3 rotate-12 text-2xl text-rose-soft">♥</span>
             </article>
             <div className="flex h-16 items-center gap-3">
               {!typedDone ? (
                 <button type="button" className="btn-ghost" onClick={() => setShown(full.length)}>
-                  {birthday.letter.skip}
+                  {t.letter.skip}
                 </button>
               ) : (
                 <Cta onClick={onNext} delay={0.6}>
-                  {birthday.letter.button}
+                  {t.letter.button}
                 </Cta>
               )}
             </div>
