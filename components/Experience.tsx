@@ -38,6 +38,9 @@ function Stage() {
   const [isFs, setIsFs] = useState(false);
   const [restoreFs, setRestoreFs] = useState(false);
   const [fsSupported, setFsSupported] = useState(false);
+  // Phones: skip the full-screen blur in scene transitions (expensive to animate on mobile GPUs).
+  const [lite, setLite] = useState(false);
+  useEffect(() => setLite(window.matchMedia("(pointer: coarse)").matches), []);
 
   useEffect(() => {
     setFsSupported(fullscreenSupported());
@@ -46,7 +49,10 @@ function Stage() {
       setRestoreFs(s.pendingRestore);
     });
     const off = sound.onChange(setMuted);
+    // Pre-render all sounds while the first screen is showing (no tap needed for this).
+    const prep = setTimeout(() => void sound.prepare(), 300);
     return () => {
+      clearTimeout(prep);
       offFs();
       off();
     };
@@ -99,9 +105,10 @@ function Stage() {
         <motion.section
           key={`${run}-${scene}`}
           className="absolute inset-0"
-          initial={{ opacity: 0, scale: 1.035, filter: "blur(14px)" }}
-          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-          exit={{ opacity: 0, scale: 0.97, y: -18, filter: "blur(10px)" }}
+          initial={{ opacity: 0, scale: 1.035, filter: lite ? "blur(0px)" : "blur(14px)" }}
+          // transitionEnd drops the filter once the scene is in, so it costs nothing afterwards.
+          animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
+          exit={{ opacity: 0, scale: 0.97, y: -18, filter: lite ? "blur(0px)" : "blur(10px)" }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           aria-live="polite"
         >

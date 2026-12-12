@@ -27,6 +27,7 @@ export default function Background({ scene }: { scene: number }) {
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext("2d")!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
     let w = 0,
       h = 0,
       dpr = 1,
@@ -35,7 +36,8 @@ export default function Background({ scene }: { scene: number }) {
     const colors = ["#f59cc6", "#c4a5f5", "#a56bff", "#ec6aa6", "#d9c3fb"];
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Phones: 1.5x is plenty for soft particles and halves the pixels to clear every frame.
+      dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = w * dpr;
@@ -134,20 +136,15 @@ export default function Background({ scene }: { scene: number }) {
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden>
       <div className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 50% 0%, #fffafc 0%, #fff6f9 55%, #fdecf3 100%)" }} />
+      {/* Soft pastel glows. Drawn as masked gradients moved with transforms (no CSS blur),
+          so phones only composite them instead of re-blurring huge layers every frame. */}
       <div className="aurora">
         {mood.map(([x, y, c], i) => (
           <motion.div
             key={i}
             initial={false}
-            animate={{ left: `${x}%`, top: `${y}%`, backgroundColor: c }}
+            animate={{ x: `${1.4 * x - 20}vw`, y: `${1.4 * y - 20}vh`, backgroundColor: c }}
             transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              width: "55vmax",
-              height: "55vmax",
-              marginLeft: "-27.5vmax",
-              marginTop: "-27.5vmax",
-              opacity: 0.85,
-            }}
           />
         ))}
       </div>

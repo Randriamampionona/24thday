@@ -15,7 +15,16 @@ export default function CursorSparkles() {
     let sparks: S[] = [];
     let rings: R[] = [];
     let raf = 0;
+    let running = false;
     let last = 0;
+    // Only animate while there is something to draw (phones would otherwise
+    // redraw an empty full-screen canvas 60 times a second).
+    const wake = () => {
+      if (!running) {
+        running = true;
+        raf = requestAnimationFrame(loop);
+      }
+    };
     const colors = ["#a56bff", "#ff8fc7", "#f2b544", "#d93d83", "#7a43e6"];
 
     const resize = () => {
@@ -52,6 +61,7 @@ export default function CursorSparkles() {
         size: Math.random() * 4 + 2.5,
         c: colors[(Math.random() * colors.length) | 0],
       });
+      wake();
     };
     const down = (e: PointerEvent) => {
       rings.push({ x: e.clientX, y: e.clientY, life: 1 });
@@ -59,6 +69,7 @@ export default function CursorSparkles() {
         const a = (i / 6) * Math.PI * 2;
         sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * 2, vy: Math.sin(a) * 2, life: 1, size: 3, c: colors[i % colors.length] });
       }
+      wake();
     };
 
     const loop = () => {
@@ -88,11 +99,14 @@ export default function CursorSparkles() {
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      raf = requestAnimationFrame(loop);
+      if (sparks.length || rings.length) raf = requestAnimationFrame(loop);
+      else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        running = false;
+      }
     };
 
     resize();
-    loop();
     addEventListener("resize", resize);
     addEventListener("pointermove", move, { passive: true });
     addEventListener("pointerdown", down, { passive: true });

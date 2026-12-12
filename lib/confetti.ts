@@ -18,6 +18,48 @@ function heartShape() {
   return heart;
 }
 
+/*
+ * Confetti runs in a Web Worker on its own canvases (OffscreenCanvas), so the
+ * main thread — and the audio — stay smooth on phones. Two layers: "front"
+ * above the content, "back" behind it (used for the finale fireworks).
+ * Phones also get fewer particles.
+ */
+type Fire = (o: confetti.Options) => void;
+let frontLayer: Fire | null = null;
+let backLayer: Fire | null = null;
+
+function layer(z: number): Fire {
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  Object.assign(canvas.style, {
+    position: "fixed",
+    inset: "0",
+    width: "100%",
+    height: "100%",
+    pointerEvents: "none",
+    zIndex: String(z),
+  });
+  document.body.appendChild(canvas);
+  const inst = confetti.create(canvas, { resize: true, useWorker: true });
+  return (o) => void inst(o);
+}
+
+const coarse = () => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+
+function fire(o: confetti.Options) {
+  if (typeof window === "undefined") return;
+  const { zIndex, ...rest } = o;
+  const scale = coarse() ? 0.55 : 1;
+  const opts = { ...rest, particleCount: Math.max(1, Math.round((rest.particleCount ?? 50) * scale)) };
+  if ((zIndex ?? 60) < 50) {
+    backLayer ??= layer(5);
+    backLayer(opts);
+  } else {
+    frontLayer ??= layer(60);
+    frontLayer(opts);
+  }
+}
+
 const reduced = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -25,20 +67,20 @@ const reduced = () =>
 export function cannons() {
   if (reduced()) return burst(0.5, 0.6, 60);
   const base = { particleCount: 90, spread: 60, startVelocity: 62, ticks: 260, colors: PALETTE, zIndex: 60 };
-  confetti({ ...base, angle: 60, origin: { x: 0, y: 0.95 } });
-  confetti({ ...base, angle: 120, origin: { x: 1, y: 0.95 } });
+  fire({ ...base, angle: 60, origin: { x: 0, y: 0.95 } });
+  fire({ ...base, angle: 120, origin: { x: 1, y: 0.95 } });
   const h = heartShape();
   if (h) {
     setTimeout(() => {
-      confetti({ ...base, particleCount: 26, angle: 70, scalar: 1.6, shapes: [h], colors: ["#ff8fc7", "#f25c9a", "#a56bff"], origin: { x: 0.1, y: 1 } });
-      confetti({ ...base, particleCount: 26, angle: 110, scalar: 1.6, shapes: [h], colors: ["#ff8fc7", "#f25c9a", "#a56bff"], origin: { x: 0.9, y: 1 } });
+      fire({ ...base, particleCount: 26, angle: 70, scalar: 1.6, shapes: [h], colors: ["#ff8fc7", "#f25c9a", "#a56bff"], origin: { x: 0.1, y: 1 } });
+      fire({ ...base, particleCount: 26, angle: 110, scalar: 1.6, shapes: [h], colors: ["#ff8fc7", "#f25c9a", "#a56bff"], origin: { x: 0.9, y: 1 } });
     }, 220);
   }
 }
 
 /** A round burst at a point (0–1 coordinates). */
 export function burst(x = 0.5, y = 0.5, count = 80, colors = PALETTE) {
-  confetti({
+  fire({
     particleCount: reduced() ? Math.min(30, count) : count,
     spread: 360,
     startVelocity: 28,
@@ -54,7 +96,7 @@ export function burst(x = 0.5, y = 0.5, count = 80, colors = PALETTE) {
 /** Hearts floating out from a point. */
 export function hearts(x = 0.5, y = 0.6, count = 24) {
   const h = heartShape();
-  confetti({
+  fire({
     particleCount: count,
     spread: 100,
     startVelocity: 34,
@@ -74,7 +116,7 @@ export function drizzle(ms = 3500) {
   if (reduced()) return;
   const end = Date.now() + ms;
   const frame = () => {
-    confetti({
+    fire({
       particleCount: 3,
       startVelocity: 0,
       ticks: 320,
@@ -85,7 +127,10 @@ export function drizzle(ms = 3500) {
       drift: Math.random() - 0.5,
       zIndex: 60,
     });
-    if (Date.now() < end) requestAnimationFrame(frame);
+    if (Date.now() < end) {
+      if (coarse()) setTimeout(frame, 50); // ~20 drops/s on phones instead of 60
+      else requestAnimationFrame(frame);
+    }
   };
   frame();
 }
@@ -94,12 +139,12 @@ export function drizzle(ms = 3500) {
 export function fireworks(ms = 6000) {
   const end = Date.now() + ms;
   let stopped = false;
-  const fire = () => {
+  const launch = () => {
     if (stopped || Date.now() > end) return;
     const x = 0.15 + Math.random() * 0.7;
     const y = 0.15 + Math.random() * 0.3;
     const set = Math.random() < 0.5 ? PURPLES : ["#ff8fc7", "#d93d83", "#f2b544", "#ef6aa8"];
-    confetti({
+    fire({
       particleCount: reduced() ? 25 : 70,
       spread: 360,
       startVelocity: 24,
@@ -111,9 +156,9 @@ export function fireworks(ms = 6000) {
       colors: set,
       zIndex: 5,
     });
-    setTimeout(fire, 450 + Math.random() * 600);
+    setTimeout(launch, 450 + Math.random() * 600);
   };
-  fire();
+  launch();
   return () => {
     stopped = true;
   };
