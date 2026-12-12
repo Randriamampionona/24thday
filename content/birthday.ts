@@ -13,7 +13,7 @@ export const profile = {
   otherName: "Chloé",
   petName: "Ma",
   /** Your name, as you sign. */
-  from: "Andino",
+  from: "Tojo",
   age: 24,
 
   /**
@@ -127,7 +127,7 @@ const fr = {
       { title: "Câlins illimités", note: "Sans date d'expiration. Sans limite par jour." },
     ],
     couponLabel: (n: number) => `Bon d'amour n° ${n}`,
-    couponFooter: "Valable à tout moment. Signé, Andino.",
+    couponFooter: "Valable à tout moment. Signé, Tojo.",
     stamp: "valable pour toujours",
     giftLabel: (n: number) => `cadeau ${n}`,
     openedLabel: "ouvert",
@@ -182,7 +182,7 @@ const fr = {
       "Cette année, j'espère que tu auras tout ce que tu souhaites en silence, et que tu me laisseras t'aider pour tout ça. J'ai hâte de t'appeler ma femme.",
       "Joyeux anniversaire, Ma. Je t'aime plus que ce petit site ne peut en contenir.",
     ],
-    signature: "À toi, pour toujours — Andino",
+    signature: "À toi, pour toujours — Tojo",
     open: "Ouvrir la lettre",
     skip: "Tout afficher",
     button: "Continuer",
@@ -196,7 +196,7 @@ const fr = {
     kiss: "Envoyer un bisou",
     kissed: (n: number) => (n === 1 ? "Bisou reçu. Je t'en renvoie un." : `${n} bisous reçus. Je t'en dois ${n} en vrai.`),
     replay: "Revoir depuis le début",
-    footer: "Fait avec amour par Andino, pour le 12 décembre 2026",
+    footer: "Fait avec amour par Tojo, pour le 12 décembre 2026",
   },
 };
 
@@ -283,7 +283,7 @@ const en: Copy = {
       { title: "Unlimited hugs", note: "No expiry date. No limit per day." },
     ],
     couponLabel: (n) => `Love coupon no. ${n}`,
-    couponFooter: "Redeemable anytime. Signed, Andino.",
+    couponFooter: "Redeemable anytime. Signed, Tojo.",
     stamp: "valid forever",
     giftLabel: (n) => `gift ${n}`,
     openedLabel: "opened",
@@ -338,7 +338,7 @@ const en: Copy = {
       "This year I hope you get everything you've been quietly wishing for, and I hope you let me help with all of it. I can't wait to call you my wife.",
       "Happy birthday, Ma. I love you more than this little website can hold.",
     ],
-    signature: "Yours, always — Andino",
+    signature: "Yours, always — Tojo",
     open: "Open the letter",
     skip: "Show all",
     button: "Keep going",
@@ -352,7 +352,7 @@ const en: Copy = {
     kiss: "Send a kiss",
     kissed: (n) => (n === 1 ? "Kiss received. Sending one back." : `${n} kisses received. I owe you ${n} in person.`),
     replay: "Watch it again",
-    footer: "Made with love by Andino, for 12 December 2026",
+    footer: "Made with love by Tojo, for 12 December 2026",
   },
 };
 
